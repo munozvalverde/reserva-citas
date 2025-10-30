@@ -1,0 +1,12 @@
+Flask
+Flask-Cors
+
+SQLAlchemy
+psycopg2-binary
+twilio
+
+python-dotenv
+
+langchain
+
+openai

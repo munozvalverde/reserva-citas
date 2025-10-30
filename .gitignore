@@ -1,0 +1,64 @@
+# =========================
+# Entornos Virtuales Python
+# =========================
+venv/
+.env/
+.venv/
+env/
+ENV/
+
+# =====================
+# Archivos de Python
+# =====================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# =====================
+# Variables de Entorno
+# =====================
+.env
+.env.local
+.env.production
+.env.development
+
+# =====================
+# IDE/Editores
+# =====================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# =====================
+# Sistema
+# =====================
+.DS_Store
+Thumbs.db
+
+# =====================
+# Logs y Temporales
+# =====================
+*.log
+logs/
+*.tmp
+*.temp
+
+# =====================
+# Testing
+# =====================
+.pytest_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+
+# =====================
+# Distribución
+# =====================
+dist/
+build/
+*.egg-info/
