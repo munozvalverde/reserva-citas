@@ -89,7 +89,7 @@ class ChatbotIA:
                     sesion["horario_info"] = horario
                     sesion["estado"] = "confirmar_cita"
                     
-                    return f"✅ Has seleccionado el horario de {horario['hora_inicio'][:5]}. ¿Confirmas la cita? (responde 'sí' o 'no')"
+                    return f"Has seleccionado el horario de {horario['hora_inicio'][:5]}. ¿Confirmas la cita? (responde 'sí' o 'no')"
             except ValueError:
                 pass
         
@@ -116,7 +116,7 @@ class ChatbotIA:
                 return f"🎉 ¡Cita confirmada!\n\n📋 Resumen:\n• Fecha: {fecha}\n• Hora: {hora}\n• ID: {cita_id}\n\n¡Te esperamos!"
                 
             except Exception as e:
-                return f"❌ Error al agendar la cita: {str(e)}"
+                return f"Error al agendar la cita: {str(e)}"
         
         return None
     

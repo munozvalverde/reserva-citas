@@ -28,7 +28,7 @@ def buscar_paciente_por_telefono(celular):
     """
     db = SessionLocal()
     try:
-        print(f"🔍 Buscando paciente con celular: {celular}")
+        print(f"Buscando paciente con celular: {celular}")
         
         sql = text("""
             SELECT id, nombre, fecha_nacimiento
@@ -40,16 +40,16 @@ def buscar_paciente_por_telefono(celular):
         paciente = result.fetchone()
         
         if paciente:
-            print(f"✅ Paciente encontrado: {paciente[1]} (ID: {paciente[0]})")
+            print(f"Paciente encontrado: {paciente[1]} (ID: {paciente[0]})")
             return {
                 "id": paciente[0],
                 "nombre": paciente[1],
                 "fecha_nacimiento": paciente[2]
             }
-        print(f"❌ No se encontró paciente con celular: {celular}")
+        print(f"No se encontró paciente con celular: {celular}")
         return None
     except Exception as e:
-        print(f"❌ Error al buscar paciente: {e}")
+        print(f"Error al buscar paciente: {e}")
         return None
     finally:
         db.close()
@@ -99,7 +99,7 @@ def buscar_o_crear_paciente(nombre, celular=None, fecha_nacimiento=None, email=N
     """
     db = SessionLocal()
     try:
-        print(f"🔍 Buscando/creando paciente: {nombre}, celular: {celular}")
+        print(f"Buscando/creando paciente: {nombre}, celular: {celular}")
         
         # Si tenemos celular, buscar por celular primero
         if celular:
@@ -123,7 +123,7 @@ def buscar_o_crear_paciente(nombre, celular=None, fecha_nacimiento=None, email=N
         fila = db.execute(sql_buscar, {"q": nombre}).fetchone()
 
         if fila:
-            print(f"✅ Paciente encontrado por nombre: {fila[0]}")
+            print(f"Paciente encontrado por nombre: {fila[0]}")
             paciente_id = fila[0]
             return int(paciente_id)
 
@@ -135,7 +135,7 @@ def buscar_o_crear_paciente(nombre, celular=None, fecha_nacimiento=None, email=N
         if fecha_nacimiento is None:
             fecha_nacimiento = date.today()
 
-        print(f"🆕 Creando nuevo paciente: {nombre}, celular: {celular}")
+        print(f"Creando nuevo paciente: {nombre}, celular: {celular}")
         
         sql_insert = text("""
             INSERT INTO pacientes (nombre, fecha_nacimiento, celular, email)
@@ -151,12 +151,12 @@ def buscar_o_crear_paciente(nombre, celular=None, fecha_nacimiento=None, email=N
         db.commit()
         
         nuevo_id = int(fila_insert[0])
-        print(f"✅ Nuevo paciente creado con ID: {nuevo_id}")
+        print(f"Nuevo paciente creado con ID: {nuevo_id}")
         return nuevo_id
         
     except Exception as e:
         db.rollback()
-        print(f"❌ Error en buscar_o_crear_paciente: {str(e)}")
+        print(f"Error en buscar_o_crear_paciente: {str(e)}")
         raise e
     finally:
         db.close()
@@ -166,7 +166,7 @@ def crear_cita(paciente_id, horario_fecha_id, consultorio="Consultorio 1", obser
     Crea la cita usando el endpoint de tu API con autenticación
     """
     try:
-        print(f"🎯 Creando cita - paciente_id: {paciente_id}, horario_id: {horario_fecha_id}")
+        print(f"Creando cita - paciente_id: {paciente_id}, horario_id: {horario_fecha_id}")
         
         # Verificar token
         if not API_TOKEN:
@@ -199,12 +199,12 @@ def crear_cita(paciente_id, horario_fecha_id, consultorio="Consultorio 1", obser
             timeout=30
         )
 
-        print(f"📥 Respuesta API: {response.status_code} - {response.text}")
+        print(f"Respuesta API: {response.status_code} - {response.text}")
 
         # Verificar si la petición fue exitosa
         if response.status_code == 201:
             cita_creada = response.json()
-            print(f"✅ Cita creada exitosamente: {cita_creada['id']}")
+            print(f"Cita creada exitosamente: {cita_creada['id']}")
             return cita_creada['id']
         elif response.status_code == 401:
             error_message = "Token inválido o expirado. Actualiza el token en .env"

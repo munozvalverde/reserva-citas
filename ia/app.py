@@ -11,8 +11,7 @@ class Chatbot:
 
     def procesar_mensaje(self, usuario, mensaje):
         mensaje = mensaje.strip()
-        
-        # Limpiar número de teléfono (remover prefijos como "whatsapp:")
+                
         numero_limpio = self._limpiar_numero(usuario)
         
         print(f"📱 Mensaje de {numero_limpio}: {mensaje}")
@@ -69,7 +68,7 @@ class Chatbot:
             except ValueError:
                 return "Formato de fecha incorrecto. Por favor usa AAAA-MM-DD (ej: 1990-05-15)"
             except Exception as e:
-                return f"❌ Error en el registro: {str(e)}"
+                return f"Error en el registro: {str(e)}"
 
         # VERIFICAR PARA QUIÉN ES LA CITA
         elif estado == "verificar_paciente_cita":
@@ -93,7 +92,7 @@ class Chatbot:
         elif estado == "solicitar_nombre_otro_paciente":
             self.sessiones[numero_limpio]["nombre_paciente_cita"] = mensaje.title()
             self.sessiones[numero_limpio]["estado"] = "solicitar_fecha"
-            return f"✅ Cita para {mensaje.title()}. ¿Para qué fecha? (Puedes decir 'hoy', 'mañana', o una fecha como 2025-11-05)"
+            return f"Cita para {mensaje.title()}. ¿Para qué fecha? (Puedes decir 'hoy', 'mañana', o una fecha como 2025-11-05)"
 
         # SOLICITAR FECHA (con interpretación de fechas naturales)
         elif estado == "solicitar_fecha":
@@ -113,7 +112,7 @@ class Chatbot:
             horarios = obtener_horarios_disponibles(fecha_interpretada)
             
             if not horarios:
-                return f"❌ No hay horarios disponibles para {fecha_interpretada}. ¿Podrías elegir otra fecha?"
+                return f"No hay horarios disponibles para {fecha_interpretada}. ¿Podrías elegir otra fecha?"
             
             self.sessiones[numero_limpio]["horarios_disponibles"] = horarios
             self.sessiones[numero_limpio]["estado"] = "seleccion_horario"
@@ -121,7 +120,7 @@ class Chatbot:
             # Formatear lista de horarios
             lista_horarios = "\n".join([f"{i+1}. {h['hora_inicio'][:5]} - {h['hora_fin'][:5]}" for i, h in enumerate(horarios)])
             
-            return f"📅 Horarios disponibles para {fecha_interpretada}:\n{lista_horarios}\n\nResponde con el número del horario que prefieres."
+            return f"Horarios disponibles para {fecha_interpretada}:\n{lista_horarios}\n\nResponde con el número del horario que prefieres."
 
         # SELECCIÓN DE HORARIO
         elif estado == "seleccion_horario":
@@ -152,10 +151,10 @@ class Chatbot:
 
 ¿Confirmas la cita? (responde 'sí' o 'no')"""
                 else:
-                    return "❌ Número inválido. Por favor elige un número de la lista."
+                    return "Número inválido. Por favor elige un número de la lista."
                     
             except ValueError:
-                return "❌ Por favor, responde solo con el número del horario."
+                return "Por favor, responde solo con el número del horario."
 
         # CONFIRMAR CITA
         elif estado == "confirmar_cita":
@@ -198,11 +197,11 @@ class Chatbot:
 ¡Te esperamos!"""
                     
                 except Exception as e:
-                    print(f"❌ Error al crear cita: {str(e)}")
-                    return f"❌ Error al agendar la cita: {str(e)}"
+                    print(f"Error al crear cita: {str(e)}")
+                    return f"Error al agendar la cita: {str(e)}"
             else:
                 self._limpiar_sesion_cita(numero_limpio)
-                return "❌ Cita cancelada. Cuando quieras agendar una nueva cita, solo escríbeme."
+                return "Cita cancelada. Cuando quieras agendar una nueva cita, solo escríbeme."
 
         else:
             self.sessiones[numero_limpio] = {"estado": "verificar_paciente_cita"}
