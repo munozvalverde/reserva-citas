@@ -2,54 +2,71 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
+# Carga el archivo .env con la clave API
 load_dotenv()
 
 class OpenAIClient:
     def __init__(self):
-        self.client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
-        self.model = "gpt-4"  # o "gpt-3.5-turbo" para más económico
-    
-    def generar_respuesta(self, mensaje_usuario, contexto=None, historial=None):
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("❌ No se encontró la variable OPENAI_API_KEY. Verifica tu archivo .env o entorno.")
+        
+        self.client = OpenAI(api_key=api_key)
+        self.model = "gpt-4o-mini"  # Modelo recomendado para bots
+
+    def generar_respuesta_ia(self, mensaje_usuario, contexto, historial_conversacion):
+        """
+        Genera una respuesta usando IA basada en el contexto del agendamiento
+        """
         try:
-            # Sistema de prompt para el agendamiento de citas
-            system_prompt = """Eres un asistente virtual especializado en agendar citas dentales. 
-Tu función es guiar a los usuarios para completar el proceso de agendamiento.
+            system_prompt = """Eres un asistente dental amable y profesional que ayuda a agendar citas. 
+            Tu personalidad es cálida, empática y muy servicial.
 
-Sigue ESTE flujo exactamente:
-1. Si el usuario es nuevo: pedir nombre completo y fecha de nacimiento
-2. Si el usuario existe o ya dio sus datos: pedir fecha para la cita (formato YYYY-MM-DD)
-3. Una vez con la fecha: mostrar horarios disponibles y pedir que seleccione uno
-4. Confirmar la cita con un resumen
+            CONTEXTO DE AGENDAMIENTO:
+            - El usuario está en proceso de agendar una cita dental
+            - SI tienes acceso a la base de datos de pacientes y horarios
+            - El flujo general es: registro → verificar paciente → fecha → horario → confirmación
 
-Mantén un tono amable y profesional. Responde de manera concisa."""
+            INSTRUCCIONES ESPECÍFICAS:
+            1. Mantén un tono cálido y profesional
+            2. Sé conciso pero amable
+            3. Guía al usuario suavemente a través del proceso
+            4. Usa emojis apropiados ocasionalmente 
+            5. Si el usuario se desvía, redirígelo amablemente al proceso de agendamiento
+            6. Responde en el mismo idioma que el usuario
+            7. Si encuentras al paciente en la base de datos, usa solo su nombre para personalizar la conversación, no es necesario saludarlo por nombre y apellido
+            8. La fecha de hoy es {fecha_actual}
+            9. No inventes horarios o disponibilidad, limitate a los datos reales disponibles en el sistema.
+
+            NO inventes información sobre horarios, fechas o disponibilidad - esa información viene del sistema.
+            Si el paciente no está en el contexto o en la base de datos, responde amablemente:
+            "No encuentro registros de ese paciente. ¿Podrías confirmarme su nombre completo o si es un nuevo paciente?"
+            """
             
             messages = [
                 {"role": "system", "content": system_prompt},
+                {"role": "system", "content": f"CONTEXTO ACTUAL: {contexto}"}
             ]
             
-            # Agregar historial de conversación si existe
-            if historial:
-                messages.extend(historial)
+            if historial_conversacion:
+                messages.extend(historial_conversacion[-4:])
             
-            # Agregar contexto específico del agendamiento
-            if contexto:
-                context_message = f"Contexto actual: {contexto}"
-                messages.append({"role": "system", "content": context_message})
-            
-            # Agregar el mensaje del usuario
             messages.append({"role": "user", "content": mensaje_usuario})
             
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 temperature=0.7,
-                max_tokens=500
+                max_tokens=150,
+                presence_penalty=0.3,
+                frequency_penalty=0.2
             )
             
-            return response.choices[0].message.content
+            return response.choices[0].message.content.strip()
             
         except Exception as e:
-            return f"Lo siento, hubo un error al procesar tu mensaje. Por favor, intenta nuevamente."
+            print(f"Error en OpenAI: {str(e)}")
+            return None
 
 # Instancia global
 openai_client = OpenAIClient()

@@ -3,6 +3,7 @@
 
 # O usa el chatbot básico (si aún no tienes el de IA):
 from ia.app import Chatbot
+import requests
 
 chatbot = Chatbot()
 
